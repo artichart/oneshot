@@ -244,8 +244,8 @@ const OLD_RULES = ['รอสัญญาณ: นกออก, โต้คล�
 // ★★ 27 พ.ย. 69 21:45 ต้นปรับ "ฝาก 50$ กำไร 75$ ก็โอเค แต่ต้องเทรดได้ทุกวัน" → 5 ไม้/สัปดาห์ (= 1 ไม้ทุกวัน จ–ศ) · เสี่ยง $50
 const WK_MAX = 5;
 // ★★★ 28 พ.ย. 69 15:00 ต้นสั่ง "โฟกัส 3 ตัว (BTG · V5 · Night Watch) · วันละ 1 ไม้ · SL10$ TP15$ · กำไรวันละ 150$ · ทุน 5000$ · ครั้งนี้ผมเอาจริงไม่ได้มาเล่น"
-const DEF_SET = { ws: '21:30', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [], sigs: ['🦇 Night Watch', '🏄 BTG', '🪤 หลอกแดก'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $80 คงที่ (1R) · SL = 2×ATR M5 (พื้น 10$) · TP = SL×1.5 → +$120 · lot ตามที่ alert บอก',
-  rules: ['🎯 วันละ 1 ไม้ (จ–ศ) · ยิงแล้วจบวัน', 'NY 21:30–23:00 เท่านั้น', 'สัญญาณจาก 3 ระบบเท่านั้น: 🦇 Night Watch · 🏄 BTG · 🪤 หลอกแดก', 'SL/TP + lot ตาม alert (2×ATR · พื้น 10$ · TP×1.5) ตั้งทันที · SL10→0.08 · SL15→0.05 · SL20→0.04', 'แพ้ ≈ −$80 (−1R) · ชนะ ≈ +$120 (+1.5R) → ถอน · ไม่เติมเงินคืนที่แพ้', 'ห้ามยุ่งกับ order (ลบแอป)', 'ครั้งนี้เอาจริง ไม่ได้มาเล่น'] };
+const DEF_SET = { ws: '22:00', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [], sigs: ['🦇 Night Watch', '🏄 BTG', '🪤 หลอกแดก'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $80 คงที่ (1R) · SL = 2×ATR M5 (พื้น 10$) · TP = SL×1.5 → +$120 · lot ตามที่ alert บอก',
+  rules: ['🎯 วันละ 1 ไม้ (จ–ศ) · ยิงแล้วจบวัน', '22:00–23:00 เท่านั้น (NY Killzone)', 'สัญญาณจาก 3 ระบบเท่านั้น: 🦇 Night Watch · 🏄 BTG · 🪤 หลอกแดก', 'SL/TP + lot ตาม alert (2×ATR · พื้น 10$ · TP×1.5) ตั้งทันที · SL10→0.08 · SL15→0.05 · SL20→0.04', 'แพ้ ≈ −$80 (−1R) · ชนะ ≈ +$120 (+1.5R) → ถอน · ไม่เติมเงินคืนที่แพ้', 'ห้ามยุ่งกับ order (ลบแอป)', 'ครั้งนี้เอาจริง ไม่ได้มาเล่น'] };
 
 let db = load();
 function load() {
@@ -324,6 +324,10 @@ function load() {
       Object.assign(d.set, { sl: DEF_SET.sl, tp: DEF_SET.tp, lot: DEF_SET.lot, lot2: DEF_SET.lot2, risk: DEF_SET.risk, rules: DEF_SET.rules.slice(), sigs: DEF_SET.sigs.slice(),
         ws: '21:30', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [] });
       d.migFocus3 = d.migOneShot50 = true;
+    }
+    if (d.set && !d.mig2200) {   // 1 ธ.ค. 69 22:45 ต้นสั่ง "เทรดตอนเวลา 22.00 น"
+      Object.assign(d.set, { ws: DEF_SET.ws, we: DEF_SET.we, rules: DEF_SET.rules.slice() });
+      d.mig2200 = d.migBtg2130 = d.migBtg2000 = true;
     }
     if (d.set && !d.migBtg2130) {   // 1 ธ.ค. 69 ต้นสั่ง "ย้อน BTG กลับ 21:30"
       Object.assign(d.set, { ws: DEF_SET.ws, we: DEF_SET.we, rules: DEF_SET.rules.slice() });
