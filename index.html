@@ -244,8 +244,8 @@ const OLD_RULES = ['รอสัญญาณ: นกออก, โต้คล�
 // ★★ 27 พ.ย. 69 21:45 ต้นปรับ "ฝาก 50$ กำไร 75$ ก็โอเค แต่ต้องเทรดได้ทุกวัน" → 5 ไม้/สัปดาห์ (= 1 ไม้ทุกวัน จ–ศ) · เสี่ยง $50
 const WK_MAX = 5;
 // ★★★ 28 พ.ย. 69 15:00 ต้นสั่ง "โฟกัส 3 ตัว (BTG · V5 · Night Watch) · วันละ 1 ไม้ · SL10$ TP15$ · กำไรวันละ 150$ · ทุน 5000$ · ครั้งนี้ผมเอาจริงไม่ได้มาเล่น"
-const DEF_SET = { ws: '22:00', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [], sigs: ['🦇 Night Watch', '🏄 BTG', '🪤 หลอกแดก'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $80 คงที่ (1R) · SL = 2×ATR M5 (พื้น 10$) · TP = SL×1.5 → +$120 · lot ตามที่ alert บอก',
-  rules: ['🎯 วันละ 1 ไม้ (จ–ศ) · ยิงแล้วจบวัน', '22:00–23:00 เท่านั้น (NY Killzone)', 'สัญญาณจาก 3 ระบบเท่านั้น: 🦇 Night Watch · 🏄 BTG · 🪤 หลอกแดก', 'SL/TP + lot ตาม alert (2×ATR · พื้น 10$ · TP×1.5) ตั้งทันที · SL10→0.08 · SL15→0.05 · SL20→0.04', 'แพ้ ≈ −$80 (−1R) · ชนะ ≈ +$120 (+1.5R) → ถอน · ไม่เติมเงินคืนที่แพ้', 'ห้ามยุ่งกับ order (ลบแอป)', 'ครั้งนี้เอาจริง ไม่ได้มาเล่น'] };
+const DEF_SET = { ws: '22:00', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [], sigs: ['🦇 Night Watch', '🏄 BTG', '🪤 หลอกแดก'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $100 คงที่ (1R) · SL = 2×ATR M5 (พื้น 10$) · TP 15$ คงที่ · lot ตามที่ alert บอก',
+  rules: ['🎯 วันละ 1 ไม้ (จ–ศ) · ยิงแล้วจบวัน', '22:00–23:00 เท่านั้น (NY Killzone)', 'สัญญาณจาก 3 ระบบเท่านั้น: 🦇 Night Watch · 🏄 BTG · 🪤 หลอกแดก', 'SL/TP + lot ตาม alert (SL 2×ATR พื้น 10$ · TP 15$) ตั้งทันที · SL10→0.10 · SL15→0.06 · SL20→0.05', 'แพ้ ≈ −$100 (−1R) · ชนะ +$75~150 (SL20→+0.75R · SL15→+1R · SL10→+1.5R) → ถอน · ไม่เติมเงินคืนที่แพ้', 'ห้ามยุ่งกับ order (ลบแอป)', 'ครั้งนี้เอาจริง ไม่ได้มาเล่น'] };
 
 let db = load();
 function load() {
@@ -324,6 +324,10 @@ function load() {
       Object.assign(d.set, { sl: DEF_SET.sl, tp: DEF_SET.tp, lot: DEF_SET.lot, lot2: DEF_SET.lot2, risk: DEF_SET.risk, rules: DEF_SET.rules.slice(), sigs: DEF_SET.sigs.slice(),
         ws: '21:30', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [] });
       d.migFocus3 = d.migOneShot50 = true;
+    }
+    if (d.set && !d.migR100) {   // 3 ธ.ค. 69 ต้นสั่ง "TP15 ทั้ง 3 ระบบ · R = 100$"
+      Object.assign(d.set, { risk: DEF_SET.risk, rules: DEF_SET.rules.slice() });
+      d.migR100 = true;
     }
     if (d.set && !d.mig2200) {   // 1 ธ.ค. 69 22:45 ต้นสั่ง "เทรดตอนเวลา 22.00 น"
       Object.assign(d.set, { ws: DEF_SET.ws, we: DEF_SET.we, rules: DEF_SET.rules.slice() });
@@ -460,7 +464,7 @@ function renderToday() {
   } else if (t) {
     const win = t.res === 'tp';
     cls = win ? 'win' : t.res === 'sl' ? 'loss' : 'closed';
-    html = win ? `<div style="font-size:34px">🎉</div><h2>+1.5R · จบวันแล้ว</h2><p>ถอนกำไรออก · ปิด MT4<br>ไม้ที่ 2 คือคืนกำไรให้ตลาด<br>สัปดาห์นี้ ${wn}/${WK_MAX} ไม้</p>`
+    html = win ? `<div style="font-size:34px">🎉</div><h2>TP · จบวันแล้ว</h2><p>ถอนกำไรออก · ปิด MT4<br>ไม้ที่ 2 คือคืนกำไรให้ตลาด<br>สัปดาห์นี้ ${wn}/${WK_MAX} ไม้</p>`
       : t.res === 'sl' ? `<div style="font-size:34px">🧊</div><h2>SL = ค่าใช้จ่ายของระบบ</h2><p><b>จบวันแล้ว ห้ามเอาคืน · ห้ามฝากเพิ่ม</b><br>ปิด MT4 แล้วไปทำอย่างอื่น<br>พรุ่งนี้ระบบยังอยู่</p>`
       : `<div style="font-size:34px">✅</div><h2>จบวันแล้ว</h2><p>ONE SHOT ใช้ไปแล้ว · สัปดาห์นี้ ${wn}/${WK_MAX} ไม้ · ปิด MT4</p>`;
     html += `<button class="okbtn" style="margin-top:12px" onclick="urge()">😤 อยากเข้าอีก — กดตรงนี้แทน ${d.urges ? '(' + d.urges + ')' : ''}</button>`;
@@ -542,7 +546,7 @@ function drawGate() {
     row(gate.oi, '🧱 เช็ค OI wall แล้ว ไม่เข้าชนกำแพง', 'oi') +
     row(gate.news, '📰 ไม่มีข่าว USD แรงในอีก 30 นาที', 'news') +
     row(gate.sl, `🛑 ตั้ง SL/TP ทันที (ขั้นต่ำ ${s.sl} / ${s.tp} point) · <b>lot ${esc(lot)}</b> (${esc(s.risk)})`, 'sl') +
-    row(gate.bal, '💰 Balance รับ SL $80 ได้ (≥ $160 ใน MT4) · ไม่โดน stop out ก่อน SL', 'bal') +
+    row(gate.bal, '💰 Balance รับ SL $100 ได้ (≥ $200 ใน MT4) · ไม่โดน stop out ก่อน SL', 'bal') +
     `<label>สัญญาณที่เห็น (ครบทุกเงื่อนไข ไม่ได้เดา · เลือกได้หลายอัน)</label><div class="emo">${s.sigs.map((x, i) => `<button class="${gate.sig.includes(x) ? 'on' : ''}" onclick="togSig(${i})">${esc(x)}</button>`).join('')}</div>`;
   $('emoBox').innerHTML = EMOS.map(e => `<button class="${gate.emo === e[0] ? 'on' + (e[2] ? '' : ' badc') : ''}" onclick="gate.emo='${e[0]}';drawGate()">${e[1]}</button>`).join('');
   const emo = EMOS.find(e => e[0] === gate.emo);
