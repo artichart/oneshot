@@ -84,7 +84,15 @@ button.ghost{padding:10px 14px;border:1px solid var(--line);border-radius:12px;b
 .cal .d.today{outline:2px solid var(--text);outline-offset:1px}
 .hbar{display:grid;grid-template-columns:130px 1fr 26px;gap:8px;align-items:center;margin:7px 0;font-size:14px}
 .hbar i{display:block;height:10px;border-radius:5px;background:var(--bad)}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(2,1fr);
+.gate{border-left:4px solid var(--line);padding-left:12px}
+.gate.pass{border-left-color:var(--ok)}
+.gate .hd{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gate .st{font-size:13px;font-weight:700;white-space:nowrap}
+.gate .bar{height:8px;border-radius:4px;background:var(--bg);margin:8px 0 4px;overflow:hidden}
+.gate .bar i{display:block;height:100%;background:var(--accent)}
+.gate.pass .bar i{background:var(--ok)}
+.gate .nums{font-size:15px;margin-top:4px;line-height:1.5}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(3,1fr);
   background:#121a30;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabs button{background:none;border:0;color:var(--mute);padding:10px 0 8px;font-size:11px}
 .tabs button span{display:block;font-size:20px;margin-bottom:2px}
@@ -154,11 +162,23 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 6px}
       <div id="breakList" style="margin-top:6px"></div>
     </div>
   </section>
+  <section class="view" id="v-pro">
+    <div class="card" id="proHead"></div>
+    <div id="proGates"></div>
+    <div class="card">
+      <b>ตั้งค่าด่าน</b>
+      <label for="proStart">เริ่มนับกติกาชุดนี้ (วันที่)</label><input type="date" id="proStart" onchange="setPro('start', this.value)">
+      <label for="proBal">Balance ใน MT4 ($)</label><input type="number" inputmode="decimal" id="proBal" onchange="setPro('bal', parseFloat(this.value) || 0)">
+      <button class="ghost" style="width:100%;margin-top:12px" onclick="proReset()">🔁 แก้ระบบแล้ว — เริ่มนับด่าน 3–4 ใหม่</button>
+      <div class="mute" style="margin-top:8px" id="proResets"></div>
+    </div>
+  </section>
 </main>
 
 <nav class="tabs">
   <button class="on" data-v="today"><span>🎯</span>วันนี้</button>
   <button data-v="stats"><span>📅</span>สถิติ</button>
+  <button data-v="pro"><span>🏆</span>เทิร์นโปร</button>
 </nav>
 
 <div class="toast" id="toast" onclick="this.classList.remove('on')"></div>
@@ -468,7 +488,7 @@ document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id === 'v-' + curView));
   render();
 });
-function render() { renderToday(); if (curView === 'stats') renderStats(); }
+function render() { renderToday(); if (curView === 'stats') renderStats(); if (curView === 'pro') renderPro(); }
 
 // ---------- today ----------
 function renderToday() {
@@ -601,6 +621,70 @@ function urge() {
   const k = tKey(Date.now()); day(k).urges = (db.days[k].urges || 0) + 1; save(); render();
   const msgs = ['ห้ามใจได้ 1 ครั้ง 💪 ความอยากจะลดลงเองใน 5 นาที', 'ปิด MT4 · ลุกไปดื่มน้ำ', 'ไม้ที่สี่ไม่เคยช่วยให้รวย มันแค่ทำให้พอร์ตหาย', 'วันนี้จบแล้ว พรุ่งนี้ระบบยังอยู่', 'นับวันที่ ' + streak() + ' ไว้ อย่าให้กลับไปเริ่ม 1'];
   toast(msgs[Math.floor(Math.random() * msgs.length)]);
+}
+
+// ---------- 🏆 ด่านเทิร์นโปร ----------
+// ★★★ 14 ธ.ค. 69 ต้นถาม "ผมจะเทิร์นโปร วัดได้ที่อะไร" → 5 ด่าน · ต้นสั่ง "เพิ่มหน้าด่านเทิร์นโปรในแอป OneShot"
+//   1 ทำตามกฎ: 5/5 ≥ 90% ของวันเทรด · ครบ 63 วันทำการ (~3 เดือน) · วันที่ไม่เช็คอิน = ไม่ผ่าน
+//   2 ไม่มีไม้หลุดกฎ: A+ · SL · Two-Loss ผ่านติดกัน 63 วันทำการ
+//   3 ระบบนิ่ง: 100 ไม้ (ที่กดผ่านแอป) โดยไม่กดรีเซ็ต "แก้ระบบ"
+//   4 ได้เปรียบจริง: 100 ไม้ · R เฉลี่ย − 2×SE > 0 (คิดแบบระวังที่สุดยังบวก)
+//   5 เงินพอ: Balance ≥ 20R · รายได้คาด (R เฉลี่ย × 60 ไม้/เดือน × $R × 36) เทียบเป้า 120,000 บาท
+const PRO = { days: 63, okPct: 90, trades: 100, ddR: 20, perMonth: 60, rUsd: 50, thb: 36, goalTHB: 120000 };
+const proDef = () => ({ start: '2026-12-15', bal: 0, resets: [] });
+const proS = () => db.pro || (db.pro = proDef());
+function setPro(f, v) { proS()[f] = v; save(); renderPro(); }
+function proReset() {
+  const p = proS(), today = tKey(Date.now());
+  if (!confirm('แก้ระบบแล้ว → ด่าน 3–4 เริ่มนับไม้ใหม่จากวันนี้\n(ด่าน 1–2 นับวินัยต่อ ไม่รีเซ็ต)')) return;
+  p.resets = (p.resets || []).concat({ t: Date.now(), from: p.tStart || p.start });
+  p.tStart = today; save(); renderPro();
+}
+function renderPro() {
+  const p = proS(), today = tKey(Date.now()), start = p.start, tStart = p.tStart && p.tStart > start ? p.tStart : start;
+  // วันทำการตั้งแต่เริ่ม (วันนี้นับเมื่อเช็คอินแล้ว)
+  const days = [];
+  for (let k = start; k <= today; k = addK(k, 1)) {
+    if (isWeekend(k)) continue;
+    const ck = db.days[k] && db.days[k].check;
+    if (k === today && !(ck && ck.ver === 2)) continue;
+    days.push(k);
+  }
+  const ck2 = k => { const c = db.days[k] && db.days[k].check; return c && c.ver === 2 ? c : null; };
+  const okDays = days.filter(k => { const c = ck2(k); return c && c.v.every(Boolean); }).length;
+  const pct = days.length ? okDays / days.length * 100 : 0;
+  // ด่าน 2: นับย้อนจากวันล่าสุด ติดกันที่ A+ · SL · Two-Loss ผ่าน
+  let clean = 0;
+  for (let i = days.length - 1; i >= 0; i--) { const c = ck2(days[i]); if (c && c.v[1] && c.v[2] && c.v[3]) clean++; else break; }
+  // ไม้ที่จบแล้วตั้งแต่ tStart
+  const tr = Object.keys(db.days).filter(k => k >= tStart).sort().flatMap(k => tList(db.days[k])).filter(t => t.res);
+  const rs = tr.map(tR), n = rs.length, mean = n ? rs.reduce((a, b) => a + b, 0) / n : 0;
+  const sd = n > 1 ? Math.sqrt(rs.reduce((a, b) => a + (b - mean) ** 2, 0) / (n - 1)) : 0, se = n > 1 ? sd / Math.sqrt(n) : 0;
+  const low = mean - 2 * se, wr = n ? tr.filter(t => t.res === 'tp').length / n * 100 : 0;
+  const needBal = PRO.ddR * PRO.rUsd, bal = p.bal || 0;
+  const incTHB = mean * PRO.perMonth * PRO.rUsd * PRO.thb, needR = mean > 0 ? PRO.goalTHB / PRO.thb / (mean * PRO.perMonth) : 0;
+  const f2 = v => (v > 0 ? '+' : '') + v.toFixed(2);
+  const g = [
+    { t: '1 · ทำตามกฎ', goal: `5/5 ≥ ${PRO.okPct}% ของวัน · ครบ ${PRO.days} วันทำการ`, prog: Math.min(1, days.length / PRO.days),
+      pass: days.length >= PRO.days && pct >= PRO.okPct, nums: `${okDays}/${days.length} วันได้ 5/5 = <b>${pct.toFixed(0)}%</b> · นับไป ${days.length}/${PRO.days} วัน` },
+    { t: '2 · ไม่มีไม้หลุดกฎ', goal: `A+ · Hard SL · Two-Loss ผ่านติดกัน ${PRO.days} วัน`, prog: Math.min(1, clean / PRO.days),
+      pass: clean >= PRO.days, nums: `ติดกันตอนนี้ <b>${clean}</b>/${PRO.days} วัน` },
+    { t: '3 · ระบบนิ่ง', goal: `${PRO.trades} ไม้ โดยไม่แก้กติกา`, prog: Math.min(1, n / PRO.trades),
+      pass: n >= PRO.trades, nums: `<b>${n}</b>/${PRO.trades} ไม้ ตั้งแต่ ${kShort(tStart)} · แก้ระบบไปแล้ว ${(p.resets || []).length} ครั้ง` },
+    { t: '4 · ได้เปรียบจริง', goal: `${PRO.trades} ไม้ · R เฉลี่ยยังบวกแม้คิดแบบระวังที่สุด`, prog: Math.min(1, n / PRO.trades),
+      pass: n >= PRO.trades && low > 0,
+      nums: n ? `ชนะ ${wr.toFixed(0)}% · R เฉลี่ย <b>${f2(mean)}R</b>/ไม้ · ช่วงที่น่าจะเป็นจริง ${f2(low)} ถึง ${f2(mean + 2 * se)}R` + (n < 30 ? '<br><span class="mute">ไม้ยังน้อย ช่วงยังกว้าง = ยังบอกอะไรไม่ได้</span>' : '') : 'ยังไม่มีไม้ที่จบแล้ว' },
+    { t: '5 · เงินพอ', goal: `Balance ≥ ${PRO.ddR}R ($${needBal}) · รายได้ถึง ${PRO.goalTHB.toLocaleString()} บาท/เดือน`, prog: Math.min(1, bal / needBal) * (mean > 0 ? Math.min(1, incTHB / PRO.goalTHB) : 0),
+      pass: bal >= needBal && incTHB >= PRO.goalTHB,
+      nums: `Balance $${bal.toLocaleString()} / $${needBal}` + (n ? `<br>ถ้าเป็นแบบนี้ต่อ: ~${Math.round(incTHB).toLocaleString()} บาท/เดือน (ไม้ละ $${PRO.rUsd} · ${PRO.perMonth} ไม้)` + (mean > 0 ? `<br>ถึงเป้าต้อง 1R ≈ $${Math.round(needR)} → ทุน $${Math.round(needR / 0.02).toLocaleString()}–${Math.round(needR / 0.01).toLocaleString()} (เสี่ยง 1–2%)` : '') : '') }
+  ];
+  const passN = g.filter(x => x.pass).length;
+  $('proHead').innerHTML = `<div class="row between"><b style="font-size:20px">🏆 ผ่าน ${passN}/5 ด่าน</b><span class="mute">เริ่ม ${kShort(start)}</span></div>
+    <div class="mute" style="margin-top:6px">ด่าน 1–3 คุมได้เอง · ด่าน 4–5 ตามมาเองถ้าผ่าน 1–3<br>นับเฉพาะไม้ที่กดผ่านแอป + เช็คอิน 5 ข้อ</div>`;
+  $('proGates').innerHTML = g.map(x => `<div class="card gate ${x.pass ? 'pass' : ''}"><div class="hd"><b>${x.t}</b><span class="st" style="color:var(${x.pass ? '--ok' : '--mute'})">${x.pass ? '✅ ผ่าน' : Math.round(x.prog * 100) + '%'}</span></div>
+    <div class="mute">${x.goal}</div><div class="bar"><i style="width:${Math.round(x.prog * 100)}%"></i></div><div class="nums">${x.nums}</div></div>`).join('');
+  $('proStart').value = start; $('proBal').value = bal || '';
+  $('proResets').textContent = (p.resets || []).length ? 'ประวัติแก้ระบบ: ' + p.resets.map(r => new Date(r.t).toLocaleDateString('th-TH')).join(' · ') : 'ยังไม่เคยแก้ระบบตั้งแต่เริ่มนับ';
 }
 
 // ---------- check-in ----------
