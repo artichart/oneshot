@@ -235,7 +235,12 @@ const H = 3600e3, MIN = 60e3, DAY_CUT = 5 * H;     // วันเทรดเ�
 const GOAL = 21;
 const TH_DAY = ['อา','จ','อ','พ','พฤ','ศ','ส'];
 const TH_MON = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
-const VOWS = [['⏰', 'เทรดตรงเวลา'], ['🦅', 'เทรดตรงระบบ'], ['1️⃣', 'วันละ 1 ไม้ · สัปดาห์ละ 5 ไม้ (จ–ศ)'], ['🧊', 'ไม่เอาคืน'], ['✋', 'ไม่ OVT'], ['🙌', 'ไม่ยุ่งกับ order']];
+// เช็คอินชุดเดิม (ก่อน 14 ธ.ค. 69) · เก็บไว้ให้ประวัติเก่าอ่านชื่อข้อถูก
+const VOWS_V1 = [['⏰', 'เทรดตรงเวลา'], ['🦅', 'เทรดตรงระบบ'], ['1️⃣', 'วันละ 1 ไม้ · สัปดาห์ละ 5 ไม้ (จ–ศ)'], ['🧊', 'ไม่เอาคืน'], ['✋', 'ไม่ OVT'], ['🙌', 'ไม่ยุ่งกับ order']];
+// ★★★ 14 ธ.ค. 69 ต้นสั่ง "ให้คะแนนการทำตามกฎทุกวัน แทนการดูกำไรขาดทุน · ไปทำในนี้" (Scorecard 5 ข้อ · Jdun/TAT)
+//   ตอบ "ใช่" ครบ 5 = ชนะวันนี้ แม้พอร์ตติดลบ · เช็คอินใหม่เก็บ ver 2
+const VOWS = [['⏰', 'รอพ้น 15 นาทีแรก (NY เข้าได้ 21:45)'], ['🅰️', 'เข้าเฉพาะ Setup A+ (ระบบออก · ไม่กดมือ)'], ['🛑', 'ตั้ง Hard SL ก่อนกดเข้า'], ['✌️', 'Two-Loss Rule (แพ้ 2 = หยุด)'], ['📋', 'ทำตามแผน (≤ 3 ไม้ · ไม่ OVT · ไม่ยุ่ง order)']];
+const vowsOf = ck => ck && ck.ver === 2 ? VOWS : VOWS_V1;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const EMOS = [['calm', '😌 นิ่ง', true], ['excited', '😬 ตื่นเต้น', true], ['revenge', '😤 อยากเอาคืน', false], ['greed', '🤑 อยากได้เยอะ', false]];
 // 14 พ.ย. 69 จากกระดาน "เทรดเพื่อใช้ชีวิต" ของต้น
@@ -493,7 +498,8 @@ function renderToday() {
   el.className = 'state ' + cls; el.innerHTML = html;
 
   const ck = d.check;
-  $('ciBadge').innerHTML = ck ? (ck.v.every(Boolean) ? '<span style="color:var(--ok)">✅ รักษาสัญญา</span>' : '<span style="color:var(--bad)">❌ ผิด ' + ck.v.filter(x => !x).length + ' ข้อ</span>') : '';
+  const sc = ck ? ck.v.filter(Boolean).length + '/' + ck.v.length : '';
+  $('ciBadge').innerHTML = ck ? (ck.v.every(Boolean) ? '<span style="color:var(--ok)">✅ ' + sc + ' ชนะวันนี้</span>' : '<span style="color:var(--bad)">' + sc + ' · ผิด ' + ck.v.filter(x => !x).length + ' ข้อ</span>') : '';
   $('ciBtn').textContent = ck ? 'แก้เช็คอิน' : 'เช็คอิน';
   $('ciBtn').style.display = isWeekend(k) && !t ? 'none' : '';
   // เตือนวันทำการที่ยังไม่เช็คอิน
@@ -583,7 +589,8 @@ function openCheck(k) {
   ckKey = k || tKey(Date.now());
   const d = db.days[ckKey] || {}, t = d.trade;
   // ค่าเริ่มจากที่แอปรู้ · ไม้ที่กดเองใน MT4 แอปไม่เห็น ต้องแก้เป็น ✗ เอง
-  ckV = d.check ? d.check.v.slice() : [t ? inWin(t.t) : true, true, true, true, true, true];
+  // ชุดเก่า (ver 1) เปิดแก้ = เริ่มชุดใหม่ 5 ข้อ
+  ckV = d.check && d.check.ver === 2 ? d.check.v.slice() : [t ? inWin(t.t) : true, true, true, true, true];
   while (ckV.length < VOWS.length) ckV.push(true);
   $('ckTitle').textContent = 'เช็คอิน ' + kShort(ckKey);
   $('ckNote').value = d.check ? d.check.note || '' : '';
@@ -594,10 +601,11 @@ function drawCheck() {
     <button class="${ckV[i] ? 'y' : ''}" onclick="ckV[${i}]=true;drawCheck()">✓</button><button class="${ckV[i] ? '' : 'n'}" onclick="ckV[${i}]=false;drawCheck()">✗</button></span></li>`).join('');
 }
 function saveCheck() {
-  day(ckKey).check = { v: ckV.slice(), note: $('ckNote').value.trim(), t: Date.now() };
+  day(ckKey).check = { v: ckV.slice(), note: $('ckNote').value.trim(), t: Date.now(), ver: 2 };
   save(); closeSheet($('shCheck')); render();
-  if (ckV.every(Boolean)) toast('✅ รักษาสัญญาได้อีกวัน · ติดกัน ' + streak() + ' วัน');
-  else toast('บันทึกแล้ว · เริ่มนับ 1 ใหม่พรุ่งนี้ ไม่เป็นไร ความซื่อตรงกับตัวเองคือส่วนหนึ่งของวินัย');
+  const sc = ckV.filter(Boolean).length + '/' + ckV.length;
+  if (ckV.every(Boolean)) toast('✅ ' + sc + ' ชนะวันนี้แล้ว แม้พอร์ตจะติดลบ · ติดกัน ' + streak() + ' วัน');
+  else toast('คะแนน ' + sc + ' · ความซื่อตรงกับตัวเองคือส่วนหนึ่งของวินัย · พรุ่งนี้เริ่มใหม่');
 }
 
 // ---------- stats ----------
@@ -623,7 +631,9 @@ function renderStats() {
     h += `<div class="d ${s === 'pending' ? '' : s} ${k === today ? 'today' : ''}" ${tap}>${i}</div>`;
   }
   $('cal').innerHTML = h;
-  const br = VOWS.map((v, i) => [v, ks.filter(k => db.days[k].check && !db.days[k].check.v[i]).length]).filter(x => x[1]).sort((a, b) => b[1] - a[1]);
+  // นับข้อที่ผิดบ่อยแยกตามชุด (ชุดใหม่ 5 ข้อ + ชุดเดิม 6 ข้อ)
+  const br = [VOWS, VOWS_V1].flatMap(set => set.map((v, i) => [v, ks.filter(k => { const c = db.days[k].check; return c && vowsOf(c) === set && !c.v[i]; }).length]))
+    .filter(x => x[1]).sort((a, b) => b[1] - a[1]);
   const mx = br.length ? br[0][1] : 1;
   $('breakList').innerHTML = br.length ? br.map(([v, n]) => `<div class="hbar"><span>${v[0]} ${v[1]}</span><i style="width:${n / mx * 100}%"></i><span class="mute">${n}</span></div>`).join('')
     : '<div class="mute">ยังไม่เคยผิดสัญญา 👍</div>';
