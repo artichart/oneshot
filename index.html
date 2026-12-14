@@ -193,6 +193,7 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 6px}
     <div class="emo" id="emoBox"></div>
     <div id="emoWarn" style="color:var(--bad);margin-top:8px;font-size:14px"></div>
     <button class="primary" style="margin-top:14px" id="gateGo" onclick="enterTrade()">เข้าไม้ตามระบบ</button>
+    <button class="ghost" style="width:100%;margin-top:10px" onclick="skipSig()">🚫 ข้ามนกตัวนี้ (จดเหตุผลจากข้อที่ไม่ติ๊ก)</button>
   </div>
 </div>
 
@@ -504,7 +505,7 @@ function renderToday() {
 
   const [a, b] = winOf(k), n = tList(d).length, t = d.trade && (!d.trade.res || !nextOk(d)) ? d.trade : null, el = $('state');
   const nx = '', R = dayR(d), L = dayL(d), why = stopWhy(d);
-  const sumTxt = `วันนี้ ${n}/${DAY_MAX} ไม้ · ${fR(R)} · แพ้ ${L}/${LOSS_MAX}`;
+  const sumTxt = `วันนี้ ${n}/${DAY_MAX} ไม้ · ${fR(R)} · แพ้ ${L}/${LOSS_MAX}` + ((d.skips || []).length ? ` · ข้ามนก ${d.skips.length}` : "");
   const urgeBtn = lbl => `<button class="okbtn" style="margin-top:12px" onclick="urge()">${lbl} — กดตรงนี้แทน ${d.urges ? '(' + d.urges + ')' : ''}</button>`;
   let cls, html;
   if (isWeekend(k) && !t) { cls = 'closed'; html = `<div style="font-size:34px">🛋️</div><h2>วันหยุด ตลาดปิด</h2><p>พักให้เต็มที่ ไม่นับวันนี้</p>`; }
@@ -584,7 +585,7 @@ function renderJourney(today, st) {
 // ---------- gate ----------
 let gate = {};
 function openGate() {
-  gate = { h4: false, oi: false, sig: [], news: false, sl: false, bal: false, emo: null };
+  gate = { h1: false, drag: false, chase: false, slope: false, oi: false, sig: [], news: false, sl: false, bal: false, emo: null };
   drawGate(); $('shGate').classList.add('on');
 }
 // 19 พ.ย. 69 ต้นสั่ง "กดปุ่มได้หลายอัน" → สัญญาณเลือกได้หลายตัว (บันทึกเป็น 'A + B')
@@ -595,7 +596,10 @@ function drawGate() {
   $('gateList').innerHTML =
     row(okTime, `⏰ อยู่ในเวลา ${winTxt(s)}` + (okTime ? '' : ' — <b>นอกเวลา ไม่เข้า</b>'), null, !okTime) +
     row(okOne, okOne ? `🎯 ไม้ที่ ${nN + 1}/${DAY_MAX} · วันนี้ ${fR(dayR(dk))} · แพ้ ${dayL(dk)}/${LOSS_MAX}` : '⛔ <b>' + ({ loss: 'แพ้ครบ ' + LOSS_MAX + ' ไม้ (Two-Loss Rule)', goal: 'ถึงเป้า +' + GOAL_R + 'R แล้ว', max: 'ครบ ' + DAY_MAX + ' ไม้แล้ว' }[stopWhy(dk)] || 'มีไม้เปิดอยู่') + '</b> — เลิกวันนี้', null, !okOne) +
-    row(gate.h4, '📈 เช็คเทรนด์ H4 แล้ว ไม่สวนเทรนด์', 'h4') +
+    // ★ 15 ธ.ค. 69 ต้นสั่ง "ทำเช็คลิสต์ 4 ข้อในแอป OneShot เลย" · กรองนกด้วยประสบการณ์ต้น (replay W3: ข้ามถูก 6 · ข้ามพลาด 2) · ไม่ผ่านข้อไหน = กด 🚫 ข้าม (แอปจดเหตุผลไว้)
+    `<label>🦉 กรองนก · ประสบการณ์ต้น (ไม่ผ่านข้อไหน = ข้าม)</label>` +
+    FILT.map(f => row(gate[f[0]], f[1], f[0])).join('') +
+    `<label>เช็คก่อนเข้า</label>` +
     row(gate.oi, '🧱 เช็ค OI wall แล้ว ไม่เข้าชนกำแพง', 'oi') +
     row(gate.news, '📰 ไม่มีข่าว USD แรงในอีก 30 นาที', 'news') +
     row(gate.sl, `🛑 ตั้ง SL/TP ก่อนกดเข้า · SL 10$ · TP ${isNY(now) ? '15$ (NY 1:1.5)' : '10$ (1:1)'} · <b>lot ${esc(lot)}</b>`, 'sl') +
@@ -604,7 +608,21 @@ function drawGate() {
   $('emoBox').innerHTML = EMOS.map(e => `<button class="${gate.emo === e[0] ? 'on' + (e[2] ? '' : ' badc') : ''}" onclick="gate.emo='${e[0]}';drawGate()">${e[1]}</button>`).join('');
   const emo = EMOS.find(e => e[0] === gate.emo);
   $('emoWarn').textContent = emo && !emo[2] ? (gate.emo === 'revenge' ? 'อยากเอาคืน = สมองยังไม่พร้อม · วันนี้ไม่เข้า' : 'อยากได้เยอะ = ความโลภนำ · วันนี้ไม่เข้า') : '';
-  $('gateGo').disabled = !(okTime && okOne && gate.h4 && gate.oi && gate.sig.length && gate.news && gate.sl && gate.bal && emo && emo[2]);
+  $('gateGo').disabled = !(okTime && okOne && FILT.every(f => gate[f[0]]) && gate.oi && gate.sig.length && gate.news && gate.sl && gate.bal && emo && emo[2]);
+}
+// 4 ข้อกรองนก (key, ข้อความ, ชื่อสั้นใช้ตอนจดเหตุผลข้าม)
+const FILT = [
+  ['h1', '📈 นกไม่สวน H1 (ราคาฝั่งเดียวกับ EMA50 H1)', 'สวน H1'],
+  ['drag', '🌊 NY: ก่อน 22:00 ราคาไม่ได้ลากแรง > 3×ATR มาทางเดียวกับนก', 'ลากแรงก่อน NY'],
+  ['chase', '🏃 ไม่ใช่ไล่ตามหลังราคาวิ่งไปไกลแล้ว (ขายก้น / ซื้อยอด)', 'ไล่ราคา'],
+  ['slope', '📐 SMA55 ไม่แบน · ชันไปทางเดียวกับนก', 'SMA55 แบน/สวน']
+];
+// 🚫 ข้ามนก: จดเหตุผล (ข้อที่ไม่ติ๊ก) ไว้วัดทีหลังว่าข้อไหนช่วยจริง
+function skipSig() {
+  const k = tKey(Date.now()), fail = FILT.filter(f => !gate[f[0]]).map(f => f[2]);
+  (day(k).skips = day(k).skips || []).push({ t: Date.now(), sig: gate.sig.join(' + '), fail });
+  save(); closeSheet($('shGate')); render();
+  toast('🚫 ข้ามนกแล้ว · ' + (fail.length ? 'เหตุผล: ' + fail.join(' · ') : 'ไม่ได้ระบุเหตุผล') + ' · ไม่เสียโควตา');
 }
 function enterTrade() {
   const k = tKey(Date.now());
