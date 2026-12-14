@@ -249,8 +249,9 @@ const OLD_RULES = ['รอสัญญาณ: นกออก, โต้คล�
 // ★★ 27 พ.ย. 69 21:45 ต้นปรับ "ฝาก 50$ กำไร 75$ ก็โอเค แต่ต้องเทรดได้ทุกวัน" → 5 ไม้/สัปดาห์ (= 1 ไม้ทุกวัน จ–ศ) · เสี่ยง $50
 const WK_MAX = 5;
 // ★★★ 28 พ.ย. 69 15:00 ต้นสั่ง "โฟกัส 3 ตัว (BTG · V5 · Night Watch) · วันละ 1 ไม้ · SL10$ TP15$ · กำไรวันละ 150$ · ทุน 5000$ · ครั้งนี้ผมเอาจริงไม่ได้มาเล่น"
-const DEF_SET = { ws: '22:00', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [], sigs: ['🪤 หลอกแดก (ท่าหลัก)', '🦇 Night Watch', '🏄 BTG'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $100 คงที่ (1R) · SL = 2×ATR M5 (พื้น 10$) · TP 15$ คงที่ · lot ตามที่ alert บอก',
-  rules: ['🎯 วันละ 1 ไม้ (จ–ศ) · ยิงแล้วจบวัน', '22:00–23:00 เท่านั้น (NY Killzone)', 'ท่าหลัก = 🪤 หลอกแดก · หลอกแดกออก → ใช้หลอกแดก · 3 ระบบตรงกัน = ดีที่สุด (🦇 NW · 🏄 BTG = ตัวคอนเฟิร์ม)', 'SL/TP + lot ตาม alert (SL 2×ATR พื้น 10$ · TP 15$) ตั้งทันที · SL10→0.10 · SL15→0.06 · SL20→0.05', 'แพ้ ≈ −$100 (−1R) · ชนะ +$75~150 (SL20→+0.75R · SL15→+1R · SL10→+1.5R) → ถอน · ไม่เติมเงินคืนที่แพ้', 'ห้ามยุ่งกับ order (ลบแอป)', 'ครั้งนี้เอาจริง ไม่ได้มาเล่น'] };
+// ★★★ 14 ธ.ค. 69 ต้นสั่ง "อัปเดตหน้ากฎด้วย" · 3 ไม้/วัน (10 ธ.ค.) · Two-Loss · NY รอ 15 นาที · NY 1:1.5 (🦉+🪤) · รอบอื่น 1:1 · เสี่ยง $50 · Scorecard 5 ข้อ
+const DEF_SET = { ws: '22:00', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [], sigs: ['🪤 หลอกแดก (ท่าหลัก)', '🦉 Owl', '🦇 Night Watch', '🏄 BTG'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $50 คงที่ (1R) · SL 10$ (🪤 = 2×ATR M5 พื้น 10$) · NY TP 15$ · รอบอื่น TP 10$ · lot ตามที่ alert บอก',
+  rules: ['🎯 วันละไม่เกิน 3 ไม้ (จ–ศ) · ถึงเป้า +3R = จบวัน ถอนเงิน', '✌️ Two-Loss Rule: แพ้ 2 ไม้ = ปิดจอ เลิกวันนี้ ต่อให้ setup สวยแค่ไหน', '⏰ NY รอพ้น 15 นาทีแรก → เข้าได้ 21:45 · ท่าหลัก 22:00 = 🪤 หลอกแดก (🦉 · 🦇 · 🏄 = ตัวคอนเฟิร์ม)', '🦉 Owl รอบอื่น: เอเชีย 08–09 · สาย 10–11 · London 15–17 · SMA55 แบน = ไม่เข้า · 💣 ในดงระเบิด = ไม่เข้า', '🛑 ตั้ง SL/TP ก่อนกดเข้าทุกไม้ · lot ตาม alert (SL 10$ → 0.05)', '⚖️ NY (🦉 + 🪤) RR 1:1.5 = TP 15$ (+$75) · รอบอื่น RR 1:1 = TP 10$ (+$50) · แพ้ −$50', '🅰️ เข้าเฉพาะตอนระบบออก ไม่กดมือ · ห้ามยุ่งกับ order · ไม่เอาคืน', '📋 จบวันให้คะแนน 5 ข้อ · 5/5 = ชนะวันนี้ แม้พอร์ตติดลบ'] };
 
 let db = load();
 function load() {
@@ -329,6 +330,10 @@ function load() {
       Object.assign(d.set, { sl: DEF_SET.sl, tp: DEF_SET.tp, lot: DEF_SET.lot, lot2: DEF_SET.lot2, risk: DEF_SET.risk, rules: DEF_SET.rules.slice(), sigs: DEF_SET.sigs.slice(),
         ws: '21:30', we: '23:00', wd: [1, 2, 3, 4, 5], ws2: '', we2: '', wd2: [], ws3: '', we3: '', wd3: [] });
       d.migFocus3 = d.migOneShot50 = true;
+    }
+    if (d.set && !d.migRules14Dec) {   // 14 ธ.ค. 69 ต้นสั่ง "อัปเดตหน้ากฎด้วย"
+      Object.assign(d.set, { sigs: DEF_SET.sigs.slice(), rules: DEF_SET.rules.slice(), risk: DEF_SET.risk, lot: DEF_SET.lot, lot2: DEF_SET.lot2 });
+      d.migRules14Dec = d.migJudasMain = d.migR100 = d.mig2200 = d.migBtg2130 = d.migBtg2000 = d.migRisk80 = d.migNwBtgJd = d.migNoV5 = d.migAtr1Dec = d.migLot005 = d.migOneShot50 = true;
     }
     if (d.set && !d.migJudasMain) {   // 8 ธ.ค. 69 ต้นสั่ง "ท่าหลักคือหลอกแดก · 3 ระบบตรงกันดีที่สุด · ออกหลอกแดกใช้หลอกแดก"
       Object.assign(d.set, { sigs: DEF_SET.sigs.slice(), rules: DEF_SET.rules.slice() });
