@@ -106,6 +106,11 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 6px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(84px + env(safe-area-inset-bottom));background:var(--card2);border:1px solid var(--line);
   border-radius:14px;padding:14px;font-size:15px;z-index:20;display:none;line-height:1.5}
 .toast.on{display:block}
+.pop{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;padding:24px;z-index:20}
+.pop.on{display:flex}
+.pop .box{width:100%;max-width:360px;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:24px 18px 18px;text-align:center}
+.pop h2{margin:8px 0}
+.pop p{margin:0 0 16px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -182,6 +187,12 @@ label{display:block;font-size:13px;color:var(--mute);margin:10px 0 6px}
 </nav>
 
 <div class="toast" id="toast" onclick="this.classList.remove('on')"></div>
+
+<!-- pop-up กลางจอ (15 ธ.ค. 69 ต้นสั่ง "pop up ได้ไหม") -->
+<div class="pop" id="pop" role="dialog" aria-modal="true" aria-labelledby="popH"><div class="box">
+  <div style="font-size:46px" id="popI"></div><h2 id="popH"></h2><p id="popP"></p>
+  <button class="okbtn" onclick="$('pop').classList.remove('on')">รับทราบ · ปิดจอ</button>
+</div></div>
 
 <!-- gate -->
 <div class="sheet" id="shGate" onclick="if(event.target===this)closeSheet(this)">
@@ -651,15 +662,16 @@ function setRes(r) {
   if (!confirm('บันทึกผล: ' + name + '?')) return;
   t.res = r; t.rt = Date.now(); save(); render();
   const why = stopWhy(db.days[k]);
-  if (why === 'loss') toast('🛑 แพ้ 2 ไม้แล้ว — Two-Loss Rule · ปิดจอ เลิกวันนี้');
+  if (why === 'loss') popup('🛑', 'แพ้ 2 ไม้ · จบวัน', '<b>Two-Loss Rule</b><br>ปิดจอ ไม่เอาคืน ไม่ฝากเพิ่ม<br>พรุ่งนี้ระบบยังอยู่');
   else if (why === 'goal') toast('🎉 ถึงเป้า +' + GOAL_R + 'R · ถอนเงิน จบวัน');
   else if (why === 'max') toast('✅ ครบ ' + DAY_MAX + ' ไม้ · จบวัน');
-  else if (r === 'sl') toast('🔒 แพ้ 1 ไม้ — ปิดช่องรอบนี้ · แพ้อีก 1 = หยุดทั้งวัน');
+  else if (r === 'sl') { const nw = nextWin(Date.now()); popup('🔒', 'โดน SL · ปิดช่องรอบนี้', '<b>ไม่แก้ไม้ · ไม่กลับข้าง · ไม่แก้ค่าอินดิเคเตอร์</b><br>' + (nw ? 'รอบถัดไป <b>' + hm(nw[0]) + '</b> · อีก ' + dur(nw[0] - Date.now()) + '<br>แพ้อีก 1 ไม้ = หยุดทั้งวัน' : 'ไม่มีรอบเหลือแล้ววันนี้ · เช็คอินแล้วไปพัก')); }
 }
 function urge() {
   const k = tKey(Date.now()); day(k).urges = (db.days[k].urges || 0) + 1; save(); render();
-  const msgs = ['ห้ามใจได้ 1 ครั้ง 💪 ความอยากจะลดลงเองใน 5 นาที', 'ปิด MT4 · ลุกไปดื่มน้ำ', 'ไม้ที่สี่ไม่เคยช่วยให้รวย มันแค่ทำให้พอร์ตหาย', 'วันนี้จบแล้ว พรุ่งนี้ระบบยังอยู่', 'นับวันที่ ' + streak() + ' ไว้ อย่าให้กลับไปเริ่ม 1'];
-  toast(msgs[Math.floor(Math.random() * msgs.length)]);
+  const d = db.days[k], nw = nextWin(Date.now()), done = !!stopWhy(d) || !nw;
+  const msgs = ['ความอยากจะลดลงเองใน 5 นาที', 'ปิด MT4 · ลุกไปดื่มน้ำ', 'ไม้ที่กดเพราะอยาก ไม่ใช่ไม้ของระบบ', 'อยู่เฉยๆ ตอนนี้ = ทำตามระบบ', 'วันที่ ' + streak() + ' ของสตรีค อย่าให้กลับไปเริ่ม 1'];
+  popup('💪', 'ห้ามใจได้ครั้งที่ ' + d.urges, '<b>' + msgs[(d.urges - 1) % msgs.length] + '</b><br>' + (done ? 'วันนี้จบแล้ว พรุ่งนี้ระบบยังอยู่' : 'รอบถัดไป <b>' + hm(nw[0]) + '</b> · อีก ' + dur(nw[0] - Date.now())));
 }
 
 // ---------- 🏆 ด่านเทิร์นโปร ----------
@@ -818,6 +830,7 @@ function importData(file) {
 }
 let toastH;
 function toast(msg) { $('toast').textContent = msg; $('toast').classList.add('on'); clearTimeout(toastH); toastH = setTimeout(() => $('toast').classList.remove('on'), 5000); }
+function popup(ic, h, html) { $('popI').textContent = ic; $('popH').textContent = h; $('popP').innerHTML = html; $('toast').classList.remove('on'); $('pop').classList.add('on'); }
 function closeSheet(el) { el.classList.remove('on'); }
 
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
