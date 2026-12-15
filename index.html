@@ -284,8 +284,8 @@ const WK_MAX = 5;   // เลิกใช้ 14 ธ.ค. 69 (เหลือไ�
 const DAY_MAX = 3, LOSS_MAX = 2, GOAL_R = 3;
 // ★★★ 28 พ.ย. 69 15:00 ต้นสั่ง "โฟกัส 3 ตัว (BTG · V5 · Night Watch) · วันละ 1 ไม้ · SL10$ TP15$ · กำไรวันละ 150$ · ทุน 5000$ · ครั้งนี้ผมเอาจริงไม่ได้มาเล่น"
 // ★★★ 14 ธ.ค. 69 ต้นสั่ง "อัปเดตหน้ากฎด้วย" · 3 ไม้/วัน (10 ธ.ค.) · Two-Loss · NY รอ 15 นาที · NY 1:1.5 (🦉+🪤) · รอบอื่น 1:1 · เสี่ยง $50 · Scorecard 5 ข้อ
-const DEF_SET = { ws: '08:00', we: '09:00', wd: [1, 2, 3, 4, 5], ws2: '10:00', we2: '11:00', wd2: [1, 2, 3, 4, 5], ws3: '15:00', we3: '17:00', wd3: [1, 2, 3, 4, 5], ws4: '21:45', we4: '23:00', wd4: [1, 2, 3, 4, 5], sigs: ['🦉 Owl (ท่าหลัก)', '🪤 หลอกแดก', '🦇 Night Watch', '🏄 BTG'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $50 คงที่ (1R) · SL 10$ (🪤 = 2×ATR M5 พื้น 10$) · NY TP 15$ · รอบอื่น TP 10$ · lot ตามที่ alert บอก',
-  rules: ['🎯 วันละไม่เกิน 3 ไม้ (จ–ศ) · ถึงเป้า +3R = จบวัน ถอนเงิน', '✌️ Two-Loss Rule: แพ้ 1 ไม้ = ปิดช่องรอบนั้น รอรอบถัดไป · แพ้ 2 ไม้ = ปิดจอ เลิกวันนี้ ต่อให้ setup สวยแค่ไหน', '🦉 ท่าหลัก = Owl ทุกรอบ (14 ธ.ค. 69) · 🪤 · 🦇 · 🏄 = ตัวคอนเฟิร์ม · NY รอพ้น 15 นาทีแรก → เข้าได้ 21:45', '🦉 Owl รอบอื่น: เอเชีย 08–09 · สาย 10–11 · London 15–17 · SMA55 แบน = ไม่เข้า · 💣 ในดงระเบิด = ไม่เข้า', '🛑 ตั้ง SL/TP ก่อนกดเข้าทุกไม้ · lot ตาม alert (SL 10$ → 0.05)', '⚖️ 🦉 Owl NY RR 1:1.5 = TP 15$ (+$75) · 🪤 หลอกแดก + รอบอื่น RR 1:1 = TP = SL (+$50) · แพ้ −$50', '🅰️ เข้าเฉพาะตอนระบบออก ไม่กดมือ · ห้ามยุ่งกับ order · ไม่เอาคืน', '📋 จบวันให้คะแนน 5 ข้อ · 5/5 = ชนะวันนี้ แม้พอร์ตติดลบ'] };
+const DEF_SET = { ws: '08:00', we: '09:00', wd: [1, 2, 3, 4, 5], ws2: '10:00', we2: '11:00', wd2: [1, 2, 3, 4, 5], ws3: '15:00', we3: '17:00', wd3: [1, 2, 3, 4, 5], ws4: '21:45', we4: '23:00', wd4: [1, 2, 3, 4, 5], sigs: ['🦉 Owl (ท่าหลัก)', '🪤 หลอกแดก', '🦇 Night Watch', '🏄 BTG'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $50 คงที่ (1R) · SL 10$ ทุกไม้ · NY TP 15$ (🦉+🪤) · รอบอื่น TP 10$ · lot ตามที่ alert บอก',
+  rules: ['🎯 วันละไม่เกิน 3 ไม้ (จ–ศ) · ถึงเป้า +3R = จบวัน ถอนเงิน', '✌️ Two-Loss Rule: แพ้ 1 ไม้ = ปิดช่องรอบนั้น รอรอบถัดไป · แพ้ 2 ไม้ = ปิดจอ เลิกวันนี้ ต่อให้ setup สวยแค่ไหน', '🦉 ท่าหลัก = Owl ทุกรอบ (14 ธ.ค. 69) · 🪤 · 🦇 · 🏄 = ตัวคอนเฟิร์ม · NY รอพ้น 15 นาทีแรก → เข้าได้ 21:45', '🦉 Owl รอบอื่น: เอเชีย 08–09 · สาย 10–11 · London 15–17 · SMA55 แบน = ไม่เข้า · 💣 ในดงระเบิด = ไม่เข้า', '🛑 ตั้ง SL/TP ก่อนกดเข้าทุกไม้ · lot ตาม alert (SL 10$ → 0.05)', '⚖️ NY (🦉 Owl + 🪤 หลอกแดก) SL 10$ · TP 15$ = 1:1.5 (+$75) · รอบอื่น SL 10$ · TP 10$ = 1:1 (+$50) · แพ้ −$50', '🅰️ เข้าเฉพาะตอนระบบออก ไม่กดมือ · ห้ามยุ่งกับ order · ไม่เอาคืน', '📋 จบวันให้คะแนน 5 ข้อ · 5/5 = ชนะวันนี้ แม้พอร์ตติดลบ'] };
 
 let db = load();
 function load() {
@@ -427,6 +427,11 @@ function load() {
       if (d.set.sigs) d.set.sigs = d.set.sigs.filter(x => x !== '🌙 0030');
       if (d.set.rules) d.set.rules = d.set.rules.map(r => /^✌️ Two-Loss/.test(r) ? DEF_SET.rules[1] : r);
       d.migOwlName = true;
+    }
+    if (d.set && !d.migJudas1015) {   // 15 ธ.ค. 69 ต้นสั่ง "แก้หลอกแดก SL10$ TP15$"
+      d.set.risk = DEF_SET.risk;
+      if (d.set.rules) d.set.rules = d.set.rules.map(r => /^⚖️/.test(r) ? DEF_SET.rules.find(x => /^⚖️/.test(x)) : r);
+      d.migJudas1015 = true;
     }
     d.set = Object.assign({}, DEF_SET, d.set); return d;
   }
@@ -652,7 +657,7 @@ function enterTrade() {
   if (!nextOk(db.days[k]) || lostWin(db.days[k], Date.now())) { closeSheet($('shGate')); render(); return toast('🔒 ปิดช่องแล้ว · ไม่เข้าเพิ่ม'); }
   const dd = day(k); if (dd.trade) (dd.trades = dd.trades || []).push(dd.trade);
   const lot = db.set.lot;
-  dd.trade = { t: Date.now(), emo: gate.emo, sig: gate.sig.join(' + '), res: null, lot, rr: isNY(Date.now()) && gate.sig.some(x => x.includes('🦉')) && !gate.sig.some(x => x.includes('🪤')) ? 1.5 : 1 };   // 14 ธ.ค. 69 ดึก: 1:1.5 เฉพาะ 🦉 NY · 🪤 กลับ 1:1
+  dd.trade = { t: Date.now(), emo: gate.emo, sig: gate.sig.join(' + '), res: null, lot, rr: isNY(Date.now()) && gate.sig.some(x => x.includes('🦉') || x.includes('🪤')) ? 1.5 : 1 };   // 15 ธ.ค. 69: 🪤 = SL10/TP15 ด้วย ·   // 14 ธ.ค. 69 ดึก: 1:1.5 เฉพาะ 🦉 NY · 🪤 กลับ 1:1
   save(); closeSheet($('shGate')); render();
   toast(`🎯 SL/TP + lot ตาม alert ตั้งทันที · แล้วลบแอป วางมือถือ`);
 }
