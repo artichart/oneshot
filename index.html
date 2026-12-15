@@ -274,7 +274,7 @@ const DAY_MAX = 3, LOSS_MAX = 2, GOAL_R = 3;
 // ★★★ 28 พ.ย. 69 15:00 ต้นสั่ง "โฟกัส 3 ตัว (BTG · V5 · Night Watch) · วันละ 1 ไม้ · SL10$ TP15$ · กำไรวันละ 150$ · ทุน 5000$ · ครั้งนี้ผมเอาจริงไม่ได้มาเล่น"
 // ★★★ 14 ธ.ค. 69 ต้นสั่ง "อัปเดตหน้ากฎด้วย" · 3 ไม้/วัน (10 ธ.ค.) · Two-Loss · NY รอ 15 นาที · NY 1:1.5 (🦉+🪤) · รอบอื่น 1:1 · เสี่ยง $50 · Scorecard 5 ข้อ
 const DEF_SET = { ws: '08:00', we: '09:00', wd: [1, 2, 3, 4, 5], ws2: '10:00', we2: '11:00', wd2: [1, 2, 3, 4, 5], ws3: '15:00', we3: '17:00', wd3: [1, 2, 3, 4, 5], ws4: '21:45', we4: '23:00', wd4: [1, 2, 3, 4, 5], sigs: ['🦉 Owl (ท่าหลัก)', '🪤 หลอกแดก', '🦇 Night Watch', '🏄 BTG'], sl: 1000, tp: 1500, lot: 'ตาม alert', lot2: 'ตาม alert', risk: 'เสี่ยง $50 คงที่ (1R) · SL 10$ (🪤 = 2×ATR M5 พื้น 10$) · NY TP 15$ · รอบอื่น TP 10$ · lot ตามที่ alert บอก',
-  rules: ['🎯 วันละไม่เกิน 3 ไม้ (จ–ศ) · ถึงเป้า +3R = จบวัน ถอนเงิน', '✌️ Two-Loss Rule: แพ้ 2 ไม้ = ปิดจอ เลิกวันนี้ ต่อให้ setup สวยแค่ไหน', '🦉 ท่าหลัก = Owl ทุกรอบ (14 ธ.ค. 69) · 🪤 · 🦇 · 🏄 = ตัวคอนเฟิร์ม · NY รอพ้น 15 นาทีแรก → เข้าได้ 21:45', '🦉 Owl รอบอื่น: เอเชีย 08–09 · สาย 10–11 · London 15–17 · SMA55 แบน = ไม่เข้า · 💣 ในดงระเบิด = ไม่เข้า', '🛑 ตั้ง SL/TP ก่อนกดเข้าทุกไม้ · lot ตาม alert (SL 10$ → 0.05)', '⚖️ 🦉 Owl NY RR 1:1.5 = TP 15$ (+$75) · 🪤 หลอกแดก + รอบอื่น RR 1:1 = TP = SL (+$50) · แพ้ −$50', '🅰️ เข้าเฉพาะตอนระบบออก ไม่กดมือ · ห้ามยุ่งกับ order · ไม่เอาคืน', '📋 จบวันให้คะแนน 5 ข้อ · 5/5 = ชนะวันนี้ แม้พอร์ตติดลบ'] };
+  rules: ['🎯 วันละไม่เกิน 3 ไม้ (จ–ศ) · ถึงเป้า +3R = จบวัน ถอนเงิน', '✌️ Two-Loss Rule: แพ้ 1 ไม้ = ปิดช่องรอบนั้น รอรอบถัดไป · แพ้ 2 ไม้ = ปิดจอ เลิกวันนี้ ต่อให้ setup สวยแค่ไหน', '🦉 ท่าหลัก = Owl ทุกรอบ (14 ธ.ค. 69) · 🪤 · 🦇 · 🏄 = ตัวคอนเฟิร์ม · NY รอพ้น 15 นาทีแรก → เข้าได้ 21:45', '🦉 Owl รอบอื่น: เอเชีย 08–09 · สาย 10–11 · London 15–17 · SMA55 แบน = ไม่เข้า · 💣 ในดงระเบิด = ไม่เข้า', '🛑 ตั้ง SL/TP ก่อนกดเข้าทุกไม้ · lot ตาม alert (SL 10$ → 0.05)', '⚖️ 🦉 Owl NY RR 1:1.5 = TP 15$ (+$75) · 🪤 หลอกแดก + รอบอื่น RR 1:1 = TP = SL (+$50) · แพ้ −$50', '🅰️ เข้าเฉพาะตอนระบบออก ไม่กดมือ · ห้ามยุ่งกับ order · ไม่เอาคืน', '📋 จบวันให้คะแนน 5 ข้อ · 5/5 = ชนะวันนี้ แม้พอร์ตติดลบ'] };
 
 let db = load();
 function load() {
@@ -317,7 +317,7 @@ function load() {
       d.migWed = true;
     }
     // 19 พ.ย. 69 00:40 ต้นสั่งเพิ่มสัญญาณ 🌙 0030
-    if (d.set && d.set.sigs && !d.set.sigs.includes('🌙 0030')) d.set.sigs.push('🌙 0030');
+    //   → 15 ธ.ค. 69 เลิก: Midnight030 = 🦉 Owl แล้ว (ดู migOwlName)
     // 19 พ.ย. 69 ต้นสั่งเพิ่มสัญญาณ 🪤 หลอกแดก (ครั้งเดียว · ลบในตั้งค่าได้)
     if (d.set && d.set.sigs && !d.migJudas) { if (!d.set.sigs.includes('🪤 หลอกแดก')) d.set.sigs.push('🪤 หลอกแดก'); d.migJudas = true; }
     // 19 พ.ย. 69 01:04 รอบตีครึ่งเหลือ 00:30–01:00
@@ -412,6 +412,11 @@ function load() {
     }
     if (d.set && d.set.rules) d.set.rules = d.set.rules.map(r => r === OLD_RULES[0] ? DEF_SET.rules[4] : r === OLD_RULES[1] ? DEF_SET.rules[6] : r);
     if (d.set && d.set.sigs) d.set.sigs = d.set.sigs.map(x => x === '🦅 นกออก' ? '🦅 นกอินทรี' : x);
+    if (d.set && !d.migOwlName) {   // 15 ธ.ค. 69 ต้นสั่ง "เปลี่ยนชื่อระบบ · เสียแล้วปิดช่อง" → เอา 🌙 0030 ออก (ชื่อเก่าของ Owl) + แก้ข้อ Two-Loss
+      if (d.set.sigs) d.set.sigs = d.set.sigs.filter(x => x !== '🌙 0030');
+      if (d.set.rules) d.set.rules = d.set.rules.map(r => /^✌️ Two-Loss/.test(r) ? DEF_SET.rules[1] : r);
+      d.migOwlName = true;
+    }
     d.set = Object.assign({}, DEF_SET, d.set); return d;
   }
   return { days: {}, set: Object.assign({}, DEF_SET), lastBackup: null };
@@ -454,6 +459,9 @@ const dayR = d => tList(d).filter(t => t.res).reduce((a, t) => a + tR(t), 0);
 const dayL = d => tList(d).filter(t => t.res === 'sl').length;
 const fR = v => (v > 0 ? '+' : '') + (Math.round(v * 10) / 10) + 'R';
 const stopWhy = d => dayL(d) >= LOSS_MAX ? 'loss' : dayR(d) >= GOAL_R ? 'goal' : tList(d).length >= DAY_MAX ? 'max' : '';
+// ★ 15 ธ.ค. 69 ต้นสั่ง "เสียแล้วปิดช่องไม่ให้เทรดเพิ่ม": ไม้ที่เปิดในรอบนี้ชน SL = รอบนี้ปิด กดเข้าไม่ได้จนรอบถัดไป
+const lostWin = (d, ms) => wins(tKey(ms)).find(w => ms >= w[0] && ms < w[1] && tList(d).some(t => t.res === 'sl' && t.t >= w[0] && t.t < w[1])) || null;
+const nextWin = ms => wins(tKey(ms)).find(w => w[0] > ms) || null;
 const nextOk = d => !stopWhy(d) && !(d && d.trade && !d.trade.res);
 const nextLot = d => db.set.lot;
 const day = k => db.days[k] || (db.days[k] = {});
@@ -530,6 +538,10 @@ function renderToday() {
       ${n ? `<p>${R > 0 ? `วันนี้ <b>${fR(R)}</b> แล้ว — อย่าเอาไปแลกกับไม้ว่าง` : R < 0 ? `วันนี้ ${fR(R)} — ไม้ว่างไม่ได้เอาคืนให้ มันกินโควตารอบดี` : 'ไม้ว่างกินโควตาของรอบที่ดีกว่า'}</p><p class="mute">${sumTxt}</p>` : ''}` + urgeBtn('😬 ว่างจนอยากกด')
       : `<div style="font-size:34px">🕰️</div><h2>ยังไม่ถึงเวลา</h2><p>รอบถัดไป <b>${hm(a)}</b>${isNY(a) ? ' (NY · RR 1:1.5)' : ''} · อีก ${dur(a - now)}<br>ตอนนี้ไม่ต้องเปิดกราฟ ไม่ต้องเปิด MT4</p>
       ${n ? `<p class="mute">${sumTxt}</p>` : ''}` + urgeBtn('😬 อยากเข้าก่อนเวลา');
+  } else if (lostWin(d, now)) {
+    const nw = nextWin(now); cls = 'loss';
+    html = `<div style="font-size:34px">🔒</div><h2>ปิดช่องรอบนี้แล้ว · โดน SL</h2><p>${nw ? `รอบถัดไป <b>${hm(nw[0])}</b>${isNY(nw[0]) ? ' (NY · RR 1:1.5)' : ''} · อีก ${dur(nw[0] - now)}` : 'ไม่มีรอบเหลือแล้ววันนี้ · เช็คอินแล้วไปพัก'}<br><b>ไม่แก้ไม้ · ไม่กลับข้าง · ไม่แก้ค่าอินดิเคเตอร์</b><br>ปิด TradingView + MT4 ตอนนี้</p>
+      <p class="mute">${sumTxt}</p>` + urgeBtn('😤 อยากเอาคืน');
   } else if (now < b) {
     cls = 'go';
     html = `<div style="font-size:34px">🎯</div><h2>รอบเปิด${isNY(now) ? ' · NY' : ''} · เหลือ ${dur(b - now)}</h2><p>รอ ${s.sigs.map(esc).join(' / ')} เท่านั้น<br>ไม่มีสัญญาณ = ไม่เทรด ก็นับว่ารักษาสัญญา</p>
@@ -591,11 +603,11 @@ function openGate() {
 // 19 พ.ย. 69 ต้นสั่ง "กดปุ่มได้หลายอัน" → สัญญาณเลือกได้หลายตัว (บันทึกเป็น 'A + B')
 function togSig(i) { const x = db.set.sigs[i]; gate.sig = gate.sig.includes(x) ? gate.sig.filter(y => y !== x) : gate.sig.concat(x); drawGate(); }
 function drawGate() {
-  const now = Date.now(), k = tKey(now), s = db.set, okTime = inWin(now), dk = db.days[k], okOne = nextOk(dk) && !(dk && dk.trade && !dk.trade.res), nN = tList(dk).length, lot = nextLot(dk);
+  const now = Date.now(), k = tKey(now), s = db.set, okTime = inWin(now), dk = db.days[k], locked = !!lostWin(dk, now), okOne = !locked && nextOk(dk) && !(dk && dk.trade && !dk.trade.res), nN = tList(dk).length, lot = nextLot(dk);
   const row = (on, txt, key, fail) => `<div class="chk ${on ? 'on' : ''} ${fail ? 'fail' : ''} ${key ? '' : 'auto'}" ${key ? `onclick="gate.${key}=!gate.${key};drawGate()"` : ''}><span class="tick">${fail ? '✕' : on ? '✓' : ''}</span><span>${txt}</span></div>`;
   $('gateList').innerHTML =
     row(okTime, `⏰ อยู่ในเวลา ${winTxt(s)}` + (okTime ? '' : ' — <b>นอกเวลา ไม่เข้า</b>'), null, !okTime) +
-    row(okOne, okOne ? `🎯 ไม้ที่ ${nN + 1}/${DAY_MAX} · วันนี้ ${fR(dayR(dk))} · แพ้ ${dayL(dk)}/${LOSS_MAX}` : '⛔ <b>' + ({ loss: 'แพ้ครบ ' + LOSS_MAX + ' ไม้ (Two-Loss Rule)', goal: 'ถึงเป้า +' + GOAL_R + 'R แล้ว', max: 'ครบ ' + DAY_MAX + ' ไม้แล้ว' }[stopWhy(dk)] || 'มีไม้เปิดอยู่') + '</b> — เลิกวันนี้', null, !okOne) +
+    row(okOne, okOne ? `🎯 ไม้ที่ ${nN + 1}/${DAY_MAX} · วันนี้ ${fR(dayR(dk))} · แพ้ ${dayL(dk)}/${LOSS_MAX}` : '⛔ <b>' + ({ loss: 'แพ้ครบ ' + LOSS_MAX + ' ไม้ (Two-Loss Rule)', goal: 'ถึงเป้า +' + GOAL_R + 'R แล้ว', max: 'ครบ ' + DAY_MAX + ' ไม้แล้ว' }[stopWhy(dk)] || (locked ? 'รอบนี้โดน SL แล้ว · ปิดช่อง' : 'มีไม้เปิดอยู่')) + '</b> — ' + (locked && !stopWhy(dk) ? 'รอรอบถัดไป' : 'เลิกวันนี้'), null, !okOne) +
     // ★ 15 ธ.ค. 69 ต้นสั่ง "ทำเช็คลิสต์ 4 ข้อในแอป OneShot เลย" · กรองนกด้วยประสบการณ์ต้น (replay W3: ข้ามถูก 6 · ข้ามพลาด 2) · ไม่ผ่านข้อไหน = กด 🚫 ข้าม (แอปจดเหตุผลไว้)
     `<label>🦉 กรองนก · ประสบการณ์ต้น (ไม่ผ่านข้อไหน = ข้าม)</label>` +
     FILT.map(f => row(gate[f[0]], f[1], f[0])).join('') +
@@ -626,6 +638,7 @@ function skipSig() {
 }
 function enterTrade() {
   const k = tKey(Date.now());
+  if (!nextOk(db.days[k]) || lostWin(db.days[k], Date.now())) { closeSheet($('shGate')); render(); return toast('🔒 ปิดช่องแล้ว · ไม่เข้าเพิ่ม'); }
   const dd = day(k); if (dd.trade) (dd.trades = dd.trades || []).push(dd.trade);
   const lot = db.set.lot;
   dd.trade = { t: Date.now(), emo: gate.emo, sig: gate.sig.join(' + '), res: null, lot, rr: isNY(Date.now()) && gate.sig.some(x => x.includes('🦉')) && !gate.sig.some(x => x.includes('🪤')) ? 1.5 : 1 };   // 14 ธ.ค. 69 ดึก: 1:1.5 เฉพาะ 🦉 NY · 🪤 กลับ 1:1
@@ -641,7 +654,7 @@ function setRes(r) {
   if (why === 'loss') toast('🛑 แพ้ 2 ไม้แล้ว — Two-Loss Rule · ปิดจอ เลิกวันนี้');
   else if (why === 'goal') toast('🎉 ถึงเป้า +' + GOAL_R + 'R · ถอนเงิน จบวัน');
   else if (why === 'max') toast('✅ ครบ ' + DAY_MAX + ' ไม้ · จบวัน');
-  else if (r === 'sl') toast('⚠️ แพ้ 1 ไม้ — อีก 1 = หยุดทั้งวัน');
+  else if (r === 'sl') toast('🔒 แพ้ 1 ไม้ — ปิดช่องรอบนี้ · แพ้อีก 1 = หยุดทั้งวัน');
 }
 function urge() {
   const k = tKey(Date.now()); day(k).urges = (db.days[k].urges || 0) + 1; save(); render();
