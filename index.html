@@ -470,7 +470,9 @@ function addK(k, n) { const t = new Date(keyMs(k)); t.setDate(t.getDate() + n); 
 const $ = id => document.getElementById(id);
 const hm = ms => { const d = new Date(ms); return pad(d.getHours()) + ':' + pad(d.getMinutes()); };
 const kShort = k => { const t = new Date(keyMs(k)); return TH_DAY[t.getDay()] + ' ' + t.getDate() + ' ' + TH_MON[t.getMonth()]; };
-const isWeekend = k => { const g = new Date(keyMs(k)).getDay(); return g === 0 || g === 6; };
+// ★ 22 ธ.ค. 69 ต้นสั่ง: วันตลาดทองปิด (คริสต์มาส/ปีใหม่) = 🛋️ ไม่นับวัน ไม่ตัดสตรีค
+const HOLIDAYS = new Set(['2026-12-25', '2027-01-01']);
+const isWeekend = k => { const g = new Date(keyMs(k)).getDay(); return g === 0 || g === 6 || HOLIDAYS.has(k); };
 const toMin = s => { const [h, m] = s.split(':').map(Number); return (h < 5 ? h + 24 : h) * 60 + m; }; // ตี 1 = 25:00 ต่อจากคืนนี้
 const nowMin = ms => (ms - keyMs(tKey(ms))) / MIN;
 const DSHORT = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
