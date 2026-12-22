@@ -486,6 +486,14 @@ const inWin = (ms) => wins(tKey(ms)).some(([a, b]) => ms >= a && ms < b);
 const winTxt = s => WS(s).filter(w => w[0] && w[1]).map(w => w[0] + '–' + w[1] + (w[2] && w[2].length && w[2].length < 5 ? ' (' + dTxt(w[2]) + ')' : '')).join(' · ');
 // วันละไม่เกิน 2 ไม้ (23 พ.ย. 69): ไม้แรก lot → แพ้/เสมอ/ปิดเอง = หยุดทั้งวัน · ชนะ TP → ไม้สอง lot2 → จบไม่ว่าผล
 const tList = d => (d && d.trades || []).concat(d && d.trade ? [d.trade] : []);
+// ★ 22 ธ.ค. 69 ต้นทัก "เมื่อวานรักษาสัญญา ทำไมขึ้นแดง" — เดิมไอคอนดูแค่ไม้ล่าสุดของวัน (21 ธ.ค. = TP แล้ว SL → 🛑)
+//   ตอนนี้สรุปทั้งวัน: มีไม้ค้าง ⏳ · TP มากกว่า 🎯 · SL มากกว่า 🛑 · เท่ากัน ✅
+const dayIco = (d, none) => {
+  const ts = tList(d); if (!ts.length) return none;
+  if (ts.some(x => !x.res)) return '⏳';
+  const w = ts.filter(x => x.res === 'tp').length, l = ts.filter(x => x.res === 'sl').length;
+  return w > l ? '🎯' : l > w ? '🛑' : '✅';
+};
 // ★★★ 27 พ.ย. 69 ONE SHOT: วันละ 1 ไม้ · สัปดาห์ละ 3 ไม้ (จ–อา ตามวันเทรด)
 const wkMon = k => addK(k, -((new Date(keyMs(k)).getDay() + 6) % 7));
 const wkCount = k => { const m = wkMon(k); let n = 0; for (let i = 0; i < 7; i++) n += tList(db.days[addK(m, i)]).length; return n; };
@@ -618,10 +626,10 @@ function renderJourney(today, st) {
     let icon = '·', cls = '';
     if (we) { icon = '🛋️'; cls = 'we'; }
     else if (future) icon = k === goalK ? '🏁' : '⬜';
-    else if (s === 'ok') { icon = t && t.res === 'tp' ? '🎯' : t && t.res === 'sl' ? '🛑' : '✅'; cls = 'ok'; }
+    else if (s === 'ok') { icon = dayIco(d, '✅'); cls = 'ok'; }
     else if (s === 'bad') { icon = '❌'; cls = 'bad'; }
     else if (s === 'miss') { icon = '⭕'; cls = 'miss'; }
-    else if (s === 'pending') icon = t && !t.res ? '⏳' : t ? (t.res === 'tp' ? '🎯' : t.res === 'sl' ? '🛑' : '✅') : '🎯';
+    else if (s === 'pending') icon = dayIco(d, '🎯');
     if (k < start && !we) cls += ' out';
     if (k === today) cls += ' today';
     if (k === goalK) cls += ' goal';
